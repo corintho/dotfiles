@@ -1,3 +1,8 @@
+# Config version. See: https://nikitabobko.github.io/AeroSpace/guide#config-version
+config-version = 2
+
+# Keep the key-bound workspaces alive (config-version 1 inferred this implicitly)
+persistent-workspaces = ["1", "Browsers", "cOmms", "Dev", "Misc"]
 
 # You can use it to add commands that run after login to macOS user session.
 # 'start-at-login' needs to be 'true' for 'after-login-command' to work
