@@ -82,9 +82,15 @@
     # Workaround for absolute path requirements
     paths.url = "path:paths";
     # oh-my-pi ("omp") coding-agent harness (provides the Home Manager module)
-    omp.url = "github:can1357/oh-my-pi";
+    omp = {
+      url = "github:can1357/oh-my-pi";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Prebuilt oh-my-pi binary (avoids compiling Rust/Bun from source locally)
-    omp-nix.url = "github:yuxqiu/omp-nix";
+    omp-nix = {
+      url = "github:yuxqiu/omp-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

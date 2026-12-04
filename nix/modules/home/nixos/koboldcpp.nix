@@ -10,25 +10,9 @@ let
   cfgDir = "${config.xdg.configHome}/koboldcpp";
   port = 5001;
 
-  # nixpkgs installs all *.embd assets flat in bin/, but koboldcpp 1.110 loads
-  # its embedded web UIs (Lite, LCPP, docs, SD UI) from bin/embd_res/. Move
-  # only the six UI assets there; the tokenizer/taesd .embd files are read
-  # from bin/ directly and must stay put.
-  koboldcpp = pkgs.unstable.koboldcpp.overrideAttrs (old: {
-    version = "1.119";
-    src = pkgs.fetchFromGitHub {
-      owner = "LostRuins";
-      repo = "koboldcpp";
-      tag = "v1.119";
-      hash = "sha256-WJVbzh4BGLiQdd/rzqSe2Q9PGqMpsqmQNQf33INJkd8=";
-    };
-    postInstall = (old.postInstall or "") + ''
-      mkdir -p "$out/bin/embd_res"
-      for f in klite kcpp_docs kcpp_sdui lcpp.gz kcpp_musicui qwen3tts_voices_json; do
-        [ -e "$out/bin/$f.embd" ] && mv "$out/bin/$f.embd" "$out/bin/embd_res/$f.embd"
-      done
-    '';
-  });
+  # nixpkgs >= 1.124 installs the embedded web UIs under bin/embd_res itself,
+  # so no version/src pin or postInstall relocation is needed anymore.
+  inherit (pkgs.unstable) koboldcpp;
 
   # Make a filesystem-safe name from the (slash/colon-bearing) model key.
   sanitize = k: builtins.replaceStrings [ "/" ":" " " "@" ] [ "_" "_" "_" "_" ] k;
