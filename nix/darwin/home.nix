@@ -26,6 +26,7 @@ in
     ../modules/home/oh_my_posh.nix
     ../modules/home/opencode.nix
     ../modules/home/oh_my_pi.nix
+    ../modules/home/rex.nix
     ../modules/home/models.nix
     # ../modules/home/zed.nix
     ../modules/home/zellij.nix
