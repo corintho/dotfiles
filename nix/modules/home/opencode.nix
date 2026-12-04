@@ -34,6 +34,24 @@ in
       inherit pkgs;
       system = pkgs.stdenv.hostPlatform.system;
     };
+    # Stylix still sets programs.opencode.tui, which OpenCode 2 ignores; use cli instead.
+    tui = lib.mkForce { };
+    cli = {
+      theme = {
+        name = "stylix";
+        mode = "system";
+      };
+      diffs.wrap = "word";
+      session = {
+        sidebar = "auto";
+        scrollbar = false;
+        thinking = "hide";
+      };
+      animations = true;
+      prompt.paste = "full";
+      tabs.enabled = false;
+      debug.devtools = false;
+    };
     settings = {
       share = "disabled";
       enabled_providers = [
