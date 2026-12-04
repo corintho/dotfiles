@@ -741,11 +741,11 @@
     "spacemacs": {
       "flake": false,
       "locked": {
-        "lastModified": 1794247873,
-        "narHash": "sha256-30lp3UxMA3fEQGq7KuyhS1byza+oSVacNl6PLs7XaNs=",
+        "lastModified": 1796236082,
+        "narHash": "sha256-jxmeXfY115jhs4vzFXIQ5LzNRiEzLccwltr1s/+vfzI=",
         "owner": "syl20bnr",
         "repo": "spacemacs",
-        "rev": "1f69b2a854a7a46f709def08412dbd5d6dc073a1",
+        "rev": "7f7e3efaf9dfaf54b851ecedc1c95f2c77eeeea4",
         "type": "github"
       },
       "original": {
