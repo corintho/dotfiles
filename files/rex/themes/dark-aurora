@@ -1,0 +1,25 @@
+# Dark Aurora: oh-my-pi dark-aurora theme (can1357/oh-my-pi), terminal palette
+# from packages/tui/src/theme/defaults.json. Import into Rex with:
+#   rex -C <client> do client.theme.import path=<this file>
+background = 0f0f1a
+foreground = d8d8e8
+cursor-color = bd00ff
+cursor-text = 0f0f1a
+selection-background = 3a3a52
+selection-foreground = d8d8e8
+palette = 0=#2a2a3e
+palette = 1=#ff0055
+palette = 2=#00ff9f
+palette = 3=#ffee00
+palette = 4=#3a8dff
+palette = 5=#bd00ff
+palette = 6=#00b4d8
+palette = 7=#c0c0d0
+palette = 8=#6c6c86
+palette = 9=#ff4d85
+palette = 10=#5effc0
+palette = 11=#fff566
+palette = 12=#75b0ff
+palette = 13=#d45cff
+palette = 14=#33dcf0
+palette = 15=#ffffff
