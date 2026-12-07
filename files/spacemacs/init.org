@@ -1014,6 +1014,11 @@ replacements (keymap-based vector keys don't match for those in this build).
    (with-eval-after-load 'lsp-javascript
      (setq lsp-javascript-display-variable-type-hints t
            lsp-javascript-display-return-type-hints t))
+
+   ;; Use the project's TypeScript (node_modules) instead of a `tsserver' on PATH.
+   ;; The Nix `typescript' package (7.x) ships no `tsserver', so lsp-mode's
+   ;; default lookup fails with "Unable to find tsserver".
+   (setq lsp-clients-typescript-prefer-use-project-ts-server t)
  #+end_src
 
 ** Footer
