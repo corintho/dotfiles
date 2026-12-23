@@ -1,5 +1,13 @@
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { truncate } from "@oh-my-pi/pi-tui/text/width";
+// Last verified working with: omp 19.8.11, Tern 1.0.2 (2026-12-23).
+// If the Discuss/Execute marker or tool gating breaks after an upgrade, check
+// the omp docs for changes to: ctx.ui.setWidget (widgets are removed on
+// /new, /resume and ctx.newSession/switchSession; Tern draws pi-tui nodes but
+// not rows objects), the @oh-my-pi/pi-tui `signal` and jsx-runtime exports,
+// and the session_start / session_switch events.
+
+import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { signal } from "@oh-my-pi/pi-tui";
+import { jsx } from "@oh-my-pi/pi-tui/jsx-runtime";
 
 // Tools removed from the active set in Discuss mode. `bash` is intentionally
 // excluded — it stays active so read-only inspection (tests, search, git
@@ -75,9 +83,9 @@ const MODE_WIDGET_KEY = "mode-toggle";
 
 export default function modeToggle(pi: ExtensionAPI) {
   let prevMode = "none";
-  // Captured from the widget factory. A rows-object widget repaints only when
-  // the host redraws it, so every tool-set change must call requestRender().
-  let widgetUi: { requestRender(): void } | undefined;
+  // The widget's spans read this signal, so bumping it after a tool-set
+  // change repaints the marker (isDiscussActive() itself is not reactive).
+  const modeRevision = signal(0);
 
   // Single source of truth for Discuss/Execute: derived live from which
   // EXEC_WRITE_TOOLS-listed tools are currently missing from the active set.
@@ -101,21 +109,19 @@ export default function modeToggle(pi: ExtensionAPI) {
   // Registered once in session_start below; isDiscussActive() is queried
   // fresh inside render(), so no re-registration or explicit re-sync is
   // needed after /discuss, /execute, or the Tab shortcut.
-  function modeStatusWidget(
-    ui: { requestRender(): void },
-    theme: { fg(name: string, text: string): string },
-  ): { render(width: number): readonly string[] } {
-    widgetUi = ui;
+  // Returns a pi-tui `text` node, not a rows object: Tern draws nodes natively
+  // but did not show the rows-object widget. Spans carry theme style tokens
+  // ("warning"/"accent") instead of ANSI, and a function prop is reactive.
+  function modeStatusWidget(): unknown {
     const MODE_ICON = "\uf2d2"; // icon.plan (nerd preset)
-    return {
-      render(width: number): readonly string[] {
-        const discuss = isDiscussActive();
-        const label = discuss
-          ? theme.fg("warning", `${MODE_ICON} Discuss`)
-          : theme.fg("accent", `${MODE_ICON} Execute`);
-        return [truncate(label, width)];
+    return jsx("text", {
+      spans: () => {
+        modeRevision();
+        return isDiscussActive()
+          ? [{ t: `${MODE_ICON} Discuss`, s: "warning" }]
+          : [{ t: `${MODE_ICON} Execute`, s: "accent" }];
       },
-    };
+    });
   }
 
   // Removes write/exec tools from the active set. Discuss/Execute status and the
@@ -130,7 +136,7 @@ export default function modeToggle(pi: ExtensionAPI) {
       return false;
     }
     await pi.setActiveTools(active.filter((n) => !EXEC_WRITE_TOOLS[n]));
-    widgetUi?.requestRender();
+    modeRevision.set(modeRevision.peek() + 1);
     return true;
   }
 
@@ -150,7 +156,7 @@ export default function modeToggle(pi: ExtensionAPI) {
       return false;
     }
     await pi.setActiveTools([...new Set([...current, ...missing])]);
-    widgetUi?.requestRender();
+    modeRevision.set(modeRevision.peek() + 1);
     return true;
   }
   // Mutually exclusive with native Plan Mode — the two are separate
@@ -316,6 +322,18 @@ export default function modeToggle(pi: ExtensionAPI) {
   //    `--plan-yolo` or `plan.defaultOnStartup`) is already governing this
   //    session's read-only state via its own mechanism
   //    (`plan-mode-guard.ts`); don't stack ours on top of it.
+  // omp removes widgets on /new, /resume and ctx.newSession/switchSession
+  // (extensions.md, setWidget), so the marker is registered again on
+  // session_switch as well as session_start.
+  function registerModeWidget(ctx: ExtensionContext): void {
+    ctx.ui.setWidget(MODE_WIDGET_KEY, modeStatusWidget, { placement: "belowEditor" });
+  }
+
+  pi.on("session_switch", async (_event, ctx) => {
+    if (!ctx.hasUI) return;
+    registerModeWidget(ctx);
+  });
+
   pi.on("session_start", async (_event, ctx) => {
     // Same subagent/headless exclusion as before_agent_start above. Without
     // it, a subagent whose own session_start fires through the shared bus
@@ -323,10 +341,10 @@ export default function modeToggle(pi: ExtensionAPI) {
     // worse than a false reminder, an active tool-registry corruption.
     if (!ctx.hasUI) return;
 
-    // Registered once per session; render() re-derives isDiscussActive()
-    // live on every repaint, so no re-registration is needed after
-    // /discuss, /execute, or the Tab shortcut mutate the tool set below.
-    ctx.ui.setWidget(MODE_WIDGET_KEY, modeStatusWidget, { placement: "belowEditor" });
+    // render() re-derives isDiscussActive() live on every repaint, so no
+    // re-registration is needed after /discuss, /execute, or the Tab shortcut
+    // mutate the tool set below.
+    registerModeWidget(ctx);
 
     const branch = ctx.sessionManager.getBranch();
 
