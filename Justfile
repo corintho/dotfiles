@@ -114,6 +114,11 @@ update-brew:
   nix flake update homebrew-xcodesorg --flake ./nix
   brew update
 
+# Bump the pinned opencode CLI to the latest version on the npm mirror. Remember to redeploy
+[group('maintenance')]
+up-opencode:
+  bin/opencode-update.sh
+
 # Pin nixpkgs and nixpkgs-unstable to the specified commit. Remember to redeploy. See https://status.nixos.org/ for build status
 [group('maintenance')]
 up-unstable-to hash:
@@ -168,6 +173,16 @@ omp-plugins-update:
 omp-commit:
   git add .
   git commit -m "chore(omp): update version"
+
+# Update opencode and omp together, make a single commit and redeploy
+[group('maintenance')]
+up-ai: check-git-status up-opencode omp-update omp-plugins-update ai-commit deploy
+
+# Commit after updating opencode and omp
+[private]
+ai-commit:
+  git add .
+  git commit -m "chore(ai): update tools"
 
 # Update flake lock file, commit changes and redeploy
 [group('maintenance')]

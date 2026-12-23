@@ -5,13 +5,13 @@
 let
   lib = pkgs.lib;
   npmMirror = builtins.getEnv "DOTFILES_NPM_MIRROR";
-  version = "2.0.11";
+  version = "2.6.7";
 
   # `@opencode/cli` (the npm meta-package) ships no payload itself; the real
   # binary lives in a per-platform optionalDependency package, each
   # containing exactly `package.json` + a single prebuilt `bin/opencode`
   # executable (verified via npm registry file listing for both platform
-  # packages at 2.0.11: no other files, no further dependencies).
+  # packages at the pinned version: no other files, no further dependencies).
   platformPackage =
     {
       aarch64-darwin = "cli-darwin-arm64";
@@ -19,13 +19,13 @@ let
     }
     .${system} or (throw "opencode-cli-package.nix: unsupported system ${system}");
 
-  # Real sha256 hashes for the opencode-cli 2.0.11 platform packages,
+  # Real sha256 hashes for the pinned opencode-cli platform packages,
   # computed via `nix store prefetch-file --unpack` against the corporate
   # npm mirror (`DOTFILES_NPM_MIRROR`, see `nix/corporate.env`).
   platformHash =
     {
-      aarch64-darwin = "sha256-8vzEgCu4Gk8Mxm459/rnOwRKclnkSPPHN5FhRT+GTMA=";
-      x86_64-linux = "sha256-7k9B4dOZZem/nrY7gjyPHh3D8GBtwPRsJjNmIIYZmeg=";
+      aarch64-darwin = "sha256-AmUK73gAZvLvlZ/6GyVg+I6ZuYaROdzQ0E0HyX2hhjU=";
+      x86_64-linux = "sha256-1KvSsCHK+tIlGtOks71Na3zm8RCa4eqiqqMUXKokCuQ=";
     }
     .${system};
 
